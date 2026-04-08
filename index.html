@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoramento de Custos 2026</title>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F3F2EF;color:#2C2C2A;font-size:13px;min-height:100vh}
+.page{max-width:1800px;margin:0 auto;padding:20px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.header h1{font-size:18px;font-weight:600}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.mc{background:#fff;border:0.5px solid rgba(0,0,0,0.12);border-radius:10px;padding:12px 14px}
+.mc-lbl{font-size:10px;color:#5F5E5A;margin-bottom:3px}
+.mc-val{font-size:16px;font-weight:600;color:#2C2C2A}
+.mc-sub{font-size:10px;color:#888780;margin-top:2px}
+.save-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px;background:#fff;border:0.5px solid rgba(0,0,0,0.12);border-radius:10px;flex-wrap:wrap}
+.btn-save{background:#1D9E75;color:#fff;border:none;border-radius:7px;padding:8px 20px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-save:hover{background:#178a64}
+input{width:100%;border:none;background:transparent;text-align:center}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+td,th{border:1px solid #ddd;padding:8px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<div class="header">
+<h1>Monitoramento de Custos 2026</h1>
+</div>
+
+<div class="save-bar">
+<button class="btn-save" onclick="salvarDados()">Salvar</button>
+<span id="status"></span>
+</div>
+
+<table>
+<tr><th>Mês</th><th>Valor</th></tr>
+<tr><td>Jan</td><td><input></td></tr>
+<tr><td>Fev</td><td><input></td></tr>
+<tr><td>Mar</td><td><input></td></tr>
+<tr><td>Abr</td><td><input></td></tr>
+<tr><td>Mai</td><td><input></td></tr>
+<tr><td>Jun</td><td><input></td></tr>
+<tr><td>Jul</td><td><input></td></tr>
+<tr><td>Ago</td><td><input></td></tr>
+<tr><td>Set</td><td><input></td></tr>
+<tr><td>Out</td><td><input></td></tr>
+<tr><td>Nov</td><td><input></td></tr>
+<tr><td>Dez</td><td><input></td></tr>
+</table>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB5BgmF1sGCQhdeyObXv0_TNEQUjcruggo",
+  authDomain: "monitoramento-de-custos.firebaseapp.com",
+  projectId: "monitoramento-de-custos",
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.salvarDados = async function () {
+    document.getElementById("status").innerText = "Salvando...";
+
+    const dados = [];
+    document.querySelectorAll("table tr").forEach(tr => {
+        let linha = [];
+        tr.querySelectorAll("input").forEach(input => {
+            linha.push(input.value);
+        });
+        if (linha.length > 0) dados.push(linha);
+    });
+
+    await setDoc(doc(db, "tabela", "dados"), { conteudo: dados });
+
+    document.getElementById("status").innerText = "Salvo!";
+}
+
+window.onload = async function () {
+    const docRef = doc(db, "tabela", "dados");
+    const docSnap = await getDoc(docRef);
+
+    if (docSnap.exists()) {
+        const dados = docSnap.data().conteudo;
+
+        let i = 0;
+        document.querySelectorAll("table tr").forEach(tr => {
+            let j = 0;
+            tr.querySelectorAll("input").forEach(input => {
+                if (dados[i] && dados[i][j] !== undefined) {
+                    input.value = dados[i][j];
+                }
+                j++;
+            });
+            i++;
+        });
+    }
+}
+</script>
+
+</body>
+</html>
